@@ -1,0 +1,106 @@
+{% extends "catalog/base.html" %}
+{% block title %}Дашборд — БутерОК{% endblock %}
+{% block page_title %}Дашборд{% endblock %}
+{% block content %}
+<div class="dashboard-header">
+  <div>
+    <h1 class="page-h1">Добро пожаловать{% if user.is_authenticated %}, {{ user.login }}!{% endif %}</h1>
+    <p class="page-sub">Обзор ключевых показателей предприятия «БутерОК»</p>
+  </div>
+</div>
+
+<div class="kpi-grid">
+  <div class="kpi-card kpi-blue">
+    <div class="kpi-icon">📋</div>
+    <div class="kpi-body">
+      <div class="kpi-value">{{ total_orders }}</div>
+      <div class="kpi-label">Всего заказов</div>
+    </div>
+  </div>
+  <div class="kpi-card kpi-orange">
+    <div class="kpi-icon">🆕</div>
+    <div class="kpi-body">
+      <div class="kpi-value">{{ orders_today }}</div>
+      <div class="kpi-label">Заказов сегодня</div>
+    </div>
+  </div>
+  <div class="kpi-card kpi-green">
+    <div class="kpi-icon">💰</div>
+    <div class="kpi-body">
+      <div class="kpi-value">{{ revenue|floatformat:2 }} ₽</div>
+      <div class="kpi-label">Выручка (выполненные)</div>
+    </div>
+  </div>
+  <div class="kpi-card kpi-purple">
+    <div class="kpi-icon">👥</div>
+    <div class="kpi-body">
+      <div class="kpi-value">{{ total_clients }}</div>
+      <div class="kpi-label">Клиентов</div>
+    </div>
+  </div>
+  <div class="kpi-card kpi-teal">
+    <div class="kpi-icon">🍔</div>
+    <div class="kpi-body">
+      <div class="kpi-value">{{ total_products }}</div>
+      <div class="kpi-label">Активных товаров</div>
+    </div>
+  </div>
+  <div class="kpi-card kpi-yellow">
+    <div class="kpi-icon">⏳</div>
+    <div class="kpi-body">
+      <div class="kpi-value">{{ orders_processing }}</div>
+      <div class="kpi-label">В обработке</div>
+    </div>
+  </div>
+</div>
+
+{% if recent_orders %}
+<div class="section-card" style="margin-top:28px;">
+  <div class="section-card-header">
+    <h2 class="section-title">Последние заказы</h2>
+    <a href="{% url 'orders' %}" class="btn-sm btn-secondary">Все заказы</a>
+  </div>
+  <div class="table-wrap">
+    <table class="data-table">
+      <thead>
+        <tr>
+          <th>№ Заказа</th>
+          <th>Оператор</th>
+          <th>Клиент</th>
+          <th>Статус</th>
+          <th>Сумма</th>
+          <th>Дата</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for order in recent_orders %}
+        <tr class="{% if order.status == 'new' %}row-highlight{% endif %}">
+          <td><a href="{% url 'order_detail' order.pk %}" class="link-primary">#{{ order.pk }}</a></td>
+          <td>{{ order.user.login }}</td>
+          <td>{{ order.client.name|default:"—" }}</td>
+          <td><span class="status-badge status-{{ order.status }}">{{ order.get_status_display }}</span></td>
+          <td class="money">{{ order.total_price|floatformat:2 }} ₽</td>
+          <td class="text-muted">{{ order.created_at|date:"d.m.Y H:i" }}</td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+{% endif %}
+
+<div class="quick-actions">
+  <h2 class="section-title" style="margin-bottom:16px;">Быстрые действия</h2>
+  <div class="qa-grid">
+    <a href="{% url 'catalog' %}" class="qa-btn">🍔 Каталог</a>
+    {% if user.is_authenticated %}
+    <a href="{% url 'clients' %}" class="qa-btn">👥 Клиенты</a>
+    <a href="{% url 'orders' %}" class="qa-btn">📋 Заказы</a>
+    <a href="{% url 'statistics' %}" class="qa-btn">📈 Статистика</a>
+    {% if user.is_manager %}
+    <a href="{% url 'order_create' %}" class="qa-btn qa-btn-accent">➕ Новый заказ</a>
+    {% endif %}
+    {% endif %}
+  </div>
+</div>
+{% endblock %}

@@ -1,0 +1,59 @@
+{% extends "catalog/base.html" %}
+{% block title %}{{ title }} — БутерОК{% endblock %}
+{% block page_title %}{{ title }}{% endblock %}
+{% block content %}
+<div class="form-page">
+  <div class="form-card">
+    <div class="form-card-header">
+      <h2 class="form-card-title">{{ title }}</h2>
+      {% if is_edit %}<span class="form-id-badge">ID: {{ product.pk }}</span>{% endif %}
+    </div>
+    {% if form.non_field_errors %}
+    <div class="form-errors">{% for err in form.non_field_errors %}<p>{{ err }}</p>{% endfor %}</div>
+    {% endif %}
+    <form method="post" enctype="multipart/form-data" class="form-body">
+      {% csrf_token %}
+      <div class="form-row-2">
+        <div class="form-group">
+          <label class="form-label">{{ form.name.label }} <span class="required">*</span></label>
+          {{ form.name }}
+          {% if form.name.errors %}<div class="form-error">{{ form.name.errors|join:", " }}</div>{% endif %}
+        </div>
+        <div class="form-group">
+          <label class="form-label">{{ form.category.label }}</label>
+          {{ form.category }}
+        </div>
+      </div>
+      <div class="form-group">
+        <label class="form-label">{{ form.description.label }}</label>
+        {{ form.description }}
+      </div>
+      <div class="form-row-2">
+        <div class="form-group">
+          <label class="form-label">{{ form.price.label }} <span class="required">*</span></label>
+          {{ form.price }}
+          {% if form.price.errors %}<div class="form-error">{{ form.price.errors|join:", " }}</div>{% endif %}
+        </div>
+        <div class="form-group form-group-checkbox" style="justify-content:flex-end;padding-top:28px;">
+          <label class="checkbox-label">{{ form.is_active }} {{ form.is_active.label }}</label>
+        </div>
+      </div>
+      <div class="form-group">
+        <label class="form-label">{{ form.image.label }}</label>
+        {% if is_edit and product.image %}
+        <div class="current-image">
+          <img src="{{ product.image.url }}" alt="{{ product.name }}" style="max-width:150px;border-radius:8px;margin-bottom:8px;display:block;">
+          <span class="text-muted" style="font-size:12px;">Текущее изображение (300×200). Выберите новое, чтобы заменить.</span>
+        </div>
+        {% endif %}
+        {{ form.image }}
+        <div class="form-hint">Изображение будет автоматически приведено к размеру 300×200 пикселей.</div>
+      </div>
+      <div class="form-actions">
+        <a href="{% url 'catalog' %}" class="btn-secondary">← Назад</a>
+        <button type="submit" class="btn-primary">💾 Сохранить</button>
+      </div>
+    </form>
+  </div>
+</div>
+{% endblock %}

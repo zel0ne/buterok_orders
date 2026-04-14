@@ -1,0 +1,79 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Регистрация — БутерОК</title>
+  <link rel="icon" type="image/svg+xml" href="{% static 'favicon.svg' %}">
+  <link rel="stylesheet" href="{% static 'main.css' %}">
+</head>
+<body class="auth-body">
+<div class="auth-wrap">
+  <div class="auth-left">
+    <div class="auth-brand">
+      <div class="auth-logo">🥪</div>
+      <div class="auth-brand-name">Бутер<em>ОК</em></div>
+    </div>
+    <p class="auth-tagline">Создайте аккаунт для работы в системе «БутерОК»</p>
+  </div>
+  <div class="auth-right">
+    <div class="auth-form-box">
+      <h2 class="auth-title">Регистрация</h2>
+      <p class="auth-subtitle">Заполните данные для создания аккаунта</p>
+
+      {% if form.non_field_errors %}
+      <div class="auth-error-box">
+        <span class="auth-error-icon">❌</span>
+        <span>{{ form.non_field_errors|join:", " }}</span>
+      </div>
+      {% endif %}
+
+      <form method="post" class="auth-form" novalidate>
+        {% csrf_token %}
+        <div class="auth-field">
+          <label class="auth-label">Логин <span class="required">*</span></label>
+          <div class="auth-input-wrap">
+            <span class="auth-input-icon">👤</span>
+            <input class="auth-input" type="text" name="{{ form.login.html_name }}"
+                   value="{{ form.login.value|default:'' }}" placeholder="Придумайте логин" autocomplete="username" required>
+          </div>
+          {% if form.login.errors %}<div class="auth-field-error">{{ form.login.errors|join:", " }}</div>{% endif %}
+        </div>
+        <div class="auth-field">
+          <label class="auth-label">Email <span class="required">*</span></label>
+          <div class="auth-input-wrap">
+            <span class="auth-input-icon">📧</span>
+            <input class="auth-input" type="email" name="{{ form.email.html_name }}"
+                   value="{{ form.email.value|default:'' }}" placeholder="example@mail.ru" required>
+          </div>
+          {% if form.email.errors %}<div class="auth-field-error">{{ form.email.errors|join:", " }}</div>{% endif %}
+        </div>
+        <div class="auth-field">
+          <label class="auth-label">Пароль <span class="required">*</span></label>
+          <div class="auth-input-wrap">
+            <span class="auth-input-icon">🔒</span>
+            <input class="auth-input" type="password" name="{{ form.password.html_name }}"
+                   placeholder="Минимум 6 символов" autocomplete="new-password" required>
+          </div>
+          {% if form.password.errors %}<div class="auth-field-error">{{ form.password.errors|join:", " }}</div>{% endif %}
+        </div>
+        <div class="auth-field">
+          <label class="auth-label">Повторите пароль <span class="required">*</span></label>
+          <div class="auth-input-wrap">
+            <span class="auth-input-icon">🔒</span>
+            <input class="auth-input" type="password" name="{{ form.password_confirm.html_name }}"
+                   placeholder="Повторите пароль" autocomplete="new-password" required>
+          </div>
+          {% if form.password_confirm.errors %}<div class="auth-field-error">{{ form.password_confirm.errors|join:", " }}</div>{% endif %}
+        </div>
+        <button type="submit" class="auth-submit-btn">✅ Зарегистрироваться</button>
+      </form>
+      <div class="auth-alt">
+        Уже есть аккаунт? <a href="{% url 'login' %}">Войти</a>
+      </div>
+    </div>
+  </div>
+</div>
+</body>
+</html>

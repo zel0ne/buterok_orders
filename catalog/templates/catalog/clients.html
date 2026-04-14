@@ -1,0 +1,77 @@
+{% extends "catalog/base.html" %}
+{% block title %}Клиенты — БутерОК{% endblock %}
+{% block page_title %}Клиенты{% endblock %}
+{% block content %}
+<div class="page-header">
+  <div>
+    <h1 class="page-h1">База клиентов</h1>
+    <p class="page-sub">{{ clients|length }} записей</p>
+  </div>
+  <div class="page-header-actions">
+    <a class="btn-primary" href="{% url 'client_create' %}">➕ Добавить клиента</a>
+    {% if user.is_admin %}
+    <a class="btn-ghost btn-danger-ghost" href="{% url 'deleted_clients' %}">🗑️ Удалённые</a>
+    {% endif %}
+  </div>
+</div>
+
+<form method="get" class="toolbar-form">
+  <div class="search-box">
+    <span class="search-icon">🔍</span>
+    <input type="text" name="q" value="{{ query }}" placeholder="Поиск по имени, телефону, email…" autocomplete="off" id="clientSearch">
+  </div>
+  <select name="type" class="form-select toolbar-select">
+    <option value="">Все типы</option>
+    {% for val, label in type_choices %}
+    <option value="{{ val }}" {% if type_filter == val %}selected{% endif %}>{{ label }}</option>
+    {% endfor %}
+  </select>
+  <select name="sort" class="form-select toolbar-select">
+    <option value="name" {% if sort == 'name' %}selected{% endif %}>По имени</option>
+    <option value="date" {% if sort == 'date' %}selected{% endif %}>По дате добавления</option>
+  </select>
+  <button type="submit" class="btn-secondary">Найти</button>
+  {% if query or type_filter %}<a href="{% url 'clients' %}" class="btn-ghost">Сбросить</a>{% endif %}
+</form>
+
+{% if clients %}
+<div class="table-wrap">
+  <table class="data-table" id="clientTable">
+    <thead>
+      <tr>
+        <th>Имя / Наименование</th>
+        <th>Тип</th>
+        <th>Телефон</th>
+        <th>Email</th>
+        <th>Адрес</th>
+        <th>Дата</th>
+        <th>Действия</th>
+      </tr>
+    </thead>
+    <tbody>
+      {% for client in clients %}
+      <tr class="{% if client.client_type == 'legal' %}row-highlight{% endif %}">
+        <td class="td-name">{{ client.name }}</td>
+        <td><span class="badge-type badge-{{ client.client_type }}">{{ client.get_client_type_display }}</span></td>
+        <td>{{ client.phone|default:"—" }}</td>
+        <td>{{ client.email|default:"—" }}</td>
+        <td class="text-muted">{{ client.address|default:"—"|truncatechars:30 }}</td>
+        <td class="text-muted">{{ client.created_at|date:"d.m.Y" }}</td>
+        <td class="td-actions">
+          <a href="{% url 'client_edit' client.pk %}" class="btn-icon-sm" title="Редактировать">✏️</a>
+          <a href="{% url 'client_delete' client.pk %}" class="btn-icon-sm btn-del" title="Удалить">🗑️</a>
+        </td>
+      </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+</div>
+{% else %}
+<div class="empty-state">
+  <div class="empty-icon">👥</div>
+  <h3>Клиентов не найдено</h3>
+  <p>{% if query %}Попробуйте изменить параметры поиска{% else %}Добавьте первого клиента{% endif %}</p>
+  <a href="{% url 'client_create' %}" class="btn-primary">Добавить клиента</a>
+</div>
+{% endif %}
+{% endblock %}

@@ -1,0 +1,132 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>{% block title %}БутерОК{% endblock %}</title>
+  <link rel="icon" type="image/svg+xml" href="{% static 'favicon.svg' %}">
+  <link rel="stylesheet" href="{% static 'main.css' %}">
+  {% block extra_css %}{% endblock %}
+</head>
+<body>
+<nav class="sidebar" id="sidebar">
+  <div class="sidebar-brand">
+    <div class="sidebar-logo">🥪</div>
+    <div class="sidebar-name">Бутер<em>ОК</em></div>
+  </div>
+  <div class="sidebar-section-label">Навигация</div>
+  <ul class="sidebar-menu">
+    <li>
+      <a class="sidebar-link {% if request.resolver_match.url_name == 'dashboard' %}active{% endif %}" href="{% url 'dashboard' %}">
+        <span class="s-icon">📊</span> Дашборд
+      </a>
+    </li>
+    <li>
+      <a class="sidebar-link {% if 'catalog' in request.resolver_match.url_name or request.resolver_match.url_name == 'product_detail' %}active{% endif %}" href="{% url 'catalog' %}">
+        <span class="s-icon">🍔</span> Каталог
+      </a>
+    </li>
+    {% if user.is_authenticated %}
+    <li>
+      <a class="sidebar-link {% if 'client' in request.resolver_match.url_name %}active{% endif %}" href="{% url 'clients' %}">
+        <span class="s-icon">👥</span> Клиенты
+      </a>
+    </li>
+    <li>
+      <a class="sidebar-link {% if 'order' in request.resolver_match.url_name %}active{% endif %}" href="{% url 'orders' %}">
+        <span class="s-icon">📋</span> Заказы
+      </a>
+    </li>
+    <li>
+      <a class="sidebar-link {% if request.resolver_match.url_name == 'statistics' %}active{% endif %}" href="{% url 'statistics' %}">
+        <span class="s-icon">📈</span> Статистика
+      </a>
+    </li>
+    {% if user.is_admin %}
+    <li class="sidebar-section-label" style="margin-top:8px;">Администратор</li>
+    <li>
+      <a class="sidebar-link {% if request.resolver_match.url_name == 'deleted_products' %}active{% endif %}" href="{% url 'deleted_products' %}">
+        <span class="s-icon">🗑️</span> Удалённые товары
+      </a>
+    </li>
+    <li>
+      <a class="sidebar-link {% if request.resolver_match.url_name == 'deleted_clients' %}active{% endif %}" href="{% url 'deleted_clients' %}">
+        <span class="s-icon">🗑️</span> Удалённые клиенты
+      </a>
+    </li>
+    <li>
+      <a class="sidebar-link {% if request.resolver_match.url_name == 'deleted_orders' %}active{% endif %}" href="{% url 'deleted_orders' %}">
+        <span class="s-icon">🗑️</span> Удалённые заказы
+      </a>
+    </li>
+    {% endif %}
+    {% endif %}
+  </ul>
+  <div class="sidebar-bottom">
+    {% if user.is_authenticated %}
+    <div class="sidebar-user">
+      <div class="sidebar-avatar">{{ user.login|first|upper }}</div>
+      <div class="sidebar-user-info">
+        <div class="sidebar-user-name">{{ user.login }}</div>
+        {% if user.role %}<span class="role-badge role-{{ user.role.name }}">{{ user.role }}</span>{% endif %}
+      </div>
+    </div>
+    <a class="sidebar-logout" href="{% url 'logout' %}">🚪 Выйти</a>
+    {% else %}
+    <a class="sidebar-login-btn" href="{% url 'login' %}">🔐 Войти</a>
+    {% endif %}
+  </div>
+</nav>
+
+<div class="main-area">
+  <header class="topbar">
+    <button class="topbar-toggle" onclick="document.getElementById('sidebar').classList.toggle('open')" aria-label="Меню">☰</button>
+    <div class="topbar-title">{% block page_title %}БутерОК{% endblock %}</div>
+    <div class="topbar-right">
+      {% if user.is_authenticated %}
+        <span class="topbar-user">{{ user.login }}</span>
+      {% else %}
+        <a href="{% url 'login' %}" class="btn-sm btn-primary">Войти</a>
+        <a href="{% url 'register' %}" class="btn-sm btn-secondary">Регистрация</a>
+      {% endif %}
+    </div>
+  </header>
+
+  {% if messages %}
+  <div class="notifications-area" id="notifArea">
+    {% for msg in messages %}
+    <div class="notif notif-{{ msg.tags }}" role="alert">
+      <div class="notif-icon">
+        {% if 'error' in msg.tags %}❌{% elif 'warning' in msg.tags %}⚠️{% elif 'success' in msg.tags %}✅{% else %}ℹ️{% endif %}
+      </div>
+      <div class="notif-body">
+        <div class="notif-title">
+          {% if 'error' in msg.tags %}Ошибка{% elif 'warning' in msg.tags %}Предупреждение{% elif 'success' in msg.tags %}Успешно{% else %}Уведомление{% endif %}
+        </div>
+        <div class="notif-text">{{ msg }}</div>
+      </div>
+      <button class="notif-close" onclick="this.parentElement.remove()">✕</button>
+    </div>
+    {% endfor %}
+  </div>
+  {% endif %}
+
+  <main class="content">
+    {% block content %}{% endblock %}
+  </main>
+
+  <footer class="site-footer">
+    &copy; 2026 <strong>БутерОК</strong> &mdash; Свежее каждый день. г. Абакан, Республика Хакасия.
+  </footer>
+</div>
+
+<script>
+// Auto-dismiss notifications
+document.querySelectorAll('.notif').forEach(function(n) {
+  setTimeout(function() { if(n.parentNode) n.remove(); }, 5000);
+});
+</script>
+{% block extra_js %}{% endblock %}
+</body>
+</html>

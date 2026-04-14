@@ -1,0 +1,43 @@
+{% extends "catalog/base.html" %}
+{% block title %}Удалённые клиенты — БутерОК{% endblock %}
+{% block page_title %}Удалённые клиенты{% endblock %}
+{% block content %}
+<div class="page-header">
+  <div><h1 class="page-h1">Удалённые клиенты</h1><p class="page-sub">Мягко удалённые записи</p></div>
+  <a href="{% url 'clients' %}" class="btn-secondary">← Назад к клиентам</a>
+</div>
+<form method="get" class="toolbar-form">
+  <div class="search-box"><span class="search-icon">🔍</span>
+    <input type="text" name="q" value="{{ query }}" placeholder="Поиск…">
+  </div>
+  <button type="submit" class="btn-secondary">Найти</button>
+</form>
+{% if clients %}
+<div class="table-wrap">
+  <table class="data-table">
+    <thead><tr><th>Имя</th><th>Тип</th><th>Телефон</th><th>Дата удаления</th><th>Действия</th></tr></thead>
+    <tbody>
+      {% for c in clients %}
+      <tr class="row-deleted">
+        <td>{{ c.name }}</td>
+        <td>{{ c.get_client_type_display }}</td>
+        <td>{{ c.phone|default:"—" }}</td>
+        <td class="text-muted">{{ c.delete_date|date:"d.m.Y H:i" }}</td>
+        <td class="td-actions">
+          <form method="post" action="{% url 'client_restore' c.pk %}" style="display:inline;">{% csrf_token %}
+            <button type="submit" class="btn-icon-sm btn-restore" title="Восстановить">♻️</button>
+          </form>
+          <form method="post" action="{% url 'client_delete' c.pk %}" style="display:inline;">{% csrf_token %}
+            <input type="hidden" name="action" value="hard">
+            <button type="submit" class="btn-icon-sm btn-del" title="Удалить навсегда" onclick="return confirm('Удалить безвозвратно?')">💀</button>
+          </form>
+        </td>
+      </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+</div>
+{% else %}
+<div class="empty-state"><div class="empty-icon">✅</div><h3>Нет удалённых клиентов</h3></div>
+{% endif %}
+{% endblock %}

@@ -1,0 +1,73 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Вход — БутерОК</title>
+  <link rel="icon" type="image/svg+xml" href="{% static 'favicon.svg' %}">
+  <link rel="stylesheet" href="{% static 'main.css' %}">
+</head>
+<body class="auth-body">
+<div class="auth-wrap">
+  <div class="auth-left">
+    <div class="auth-brand">
+      <div class="auth-logo">🥪</div>
+      <div class="auth-brand-name">Бутер<em>ОК</em></div>
+    </div>
+    <p class="auth-tagline">Система управления заказами предприятия быстрого питания</p>
+    <div class="auth-features">
+      <div class="auth-feat">📋 Управление заказами</div>
+      <div class="auth-feat">👥 База клиентов</div>
+      <div class="auth-feat">📈 Аналитика и статистика</div>
+    </div>
+  </div>
+  <div class="auth-right">
+    <div class="auth-form-box">
+      <h2 class="auth-title">Вход в систему</h2>
+      <p class="auth-subtitle">Введите логин и пароль для доступа</p>
+
+      {% if form.non_field_errors %}
+      <div class="auth-error-box">
+        <span class="auth-error-icon">❌</span>
+        <span>{{ form.non_field_errors|join:", " }}</span>
+      </div>
+      {% endif %}
+
+      <form method="post" class="auth-form" novalidate>
+        {% csrf_token %}
+        <div class="auth-field">
+          <label class="auth-label">Логин</label>
+          <div class="auth-input-wrap">
+            <span class="auth-input-icon">👤</span>
+            <input class="auth-input" type="text"
+                   name="{{ form.login.html_name }}"
+                   value="{{ form.login.value|default:'' }}"
+                   placeholder="Введите логин" autocomplete="username" required autofocus>
+          </div>
+          {% if form.login.errors %}<div class="auth-field-error">{{ form.login.errors|join:", " }}</div>{% endif %}
+        </div>
+        <div class="auth-field">
+          <label class="auth-label">Пароль</label>
+          <div class="auth-input-wrap">
+            <span class="auth-input-icon">🔒</span>
+            <input class="auth-input" type="password"
+                   name="{{ form.password.html_name }}"
+                   placeholder="••••••••" autocomplete="current-password" required>
+          </div>
+          {% if form.password.errors %}<div class="auth-field-error">{{ form.password.errors|join:", " }}</div>{% endif %}
+        </div>
+        <button type="submit" class="auth-submit-btn">🔐 Войти</button>
+      </form>
+
+      <div class="auth-alt">
+        Нет аккаунта? <a href="{% url 'register' %}">Зарегистрироваться</a>
+      </div>
+      <div class="auth-alt">
+        <a href="{% url 'catalog' %}">Войти как гость →</a>
+      </div>
+    </div>
+  </div>
+</div>
+</body>
+</html>

@@ -1,0 +1,81 @@
+{% extends "catalog/base.html" %}
+{% block title %}Заказ #{{ order.pk }} — БутерОК{% endblock %}
+{% block page_title %}Заказ #{{ order.pk }}{% endblock %}
+{% block content %}
+<div class="detail-page">
+  <div class="detail-header">
+    <a href="{% url 'orders' %}" class="btn-secondary">← Назад к заказам</a>
+    {% if user.is_admin %}
+    <a href="{% url 'order_edit' order.pk %}" class="btn-primary">✏️ Редактировать</a>
+    {% endif %}
+  </div>
+
+  <div class="detail-grid">
+    <div class="detail-card">
+      <h3 class="detail-card-title">Информация о заказе</h3>
+      <div class="detail-rows">
+        <div class="detail-row"><span>Номер заказа</span><strong>#{{ order.pk }}</strong></div>
+        <div class="detail-row"><span>Статус</span><span class="status-badge status-{{ order.status }}">{{ order.get_status_display }}</span></div>
+        <div class="detail-row"><span>Оператор</span><strong>{{ order.user.login }}</strong></div>
+        <div class="detail-row"><span>Клиент</span><strong>{{ order.client.name|default:"—" }}</strong></div>
+        <div class="detail-row"><span>Дата создания</span><span>{{ order.created_at|date:"d.m.Y H:i" }}</span></div>
+        <div class="detail-row"><span>Последнее изменение</span><span>{{ order.updated_at|date:"d.m.Y H:i" }}</span></div>
+        {% if order.comment %}<div class="detail-row"><span>Комментарий</span><span>{{ order.comment }}</span></div>{% endif %}
+      </div>
+    </div>
+
+    {% if user.is_manager %}
+    <div class="detail-card">
+      <h3 class="detail-card-title">Изменить статус</h3>
+      <form method="post" action="{% url 'order_status_change' order.pk %}" class="status-form">
+        {% csrf_token %}
+        <select name="status" class="form-select">
+          {% for val, label in order.STATUS_CHOICES %}
+          <option value="{{ val }}" {% if order.status == val %}selected{% endif %}>{{ label }}</option>
+          {% endfor %}
+        </select>
+        <button type="submit" class="btn-primary" style="margin-top:12px;width:100%;">Сохранить статус</button>
+      </form>
+    </div>
+    {% endif %}
+  </div>
+
+  <div class="detail-card" style="margin-top:20px;">
+    <h3 class="detail-card-title">Позиции заказа</h3>
+    {% if order.items.all %}
+    <div class="table-wrap">
+      <table class="data-table">
+        <thead>
+          <tr><th>Товар</th><th>Цена на момент заказа</th><th>Количество</th><th>Итого</th></tr>
+        </thead>
+        <tbody>
+          {% for item in order.items.all %}
+          <tr>
+            <td>{{ item.product.name }}</td>
+            <td class="money">{{ item.price_at_order|floatformat:2 }} ₽</td>
+            <td class="text-center">{{ item.quantity }}</td>
+            <td class="money">{{ item.get_subtotal|floatformat:2 }} ₽</td>
+          </tr>
+          {% endfor %}
+        </tbody>
+        <tfoot>
+          <tr class="tfoot-total">
+            <td colspan="3"><strong>Итого</strong></td>
+            <td class="money"><strong>{{ order.total_price|floatformat:2 }} ₽</strong></td>
+          </tr>
+        </tfoot>
+      </table>
+    </div>
+    {% else %}
+    <p class="text-muted">Позиции не добавлены</p>
+    {% endif %}
+  </div>
+
+  {% if user.is_admin %}
+  <div class="detail-card" style="margin-top:20px;border-color:#fee2e2;">
+    <h3 class="detail-card-title" style="color:#dc2626;">Опасная зона</h3>
+    <a href="{% url 'order_delete' order.pk %}" class="btn-danger">🗑️ Удалить заказ</a>
+  </div>
+  {% endif %}
+</div>
+{% endblock %}

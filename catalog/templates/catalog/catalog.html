@@ -1,0 +1,98 @@
+{% extends "catalog/base.html" %}
+{% block title %}Каталог — БутерОК{% endblock %}
+{% block page_title %}Каталог продукции{% endblock %}
+{% block content %}
+<div class="page-header">
+  <div>
+    <h1 class="page-h1">Каталог продукции</h1>
+    <p class="page-sub">{{ products|length }} позиций &middot; {{ categories|length }} категорий</p>
+  </div>
+  {% if user.is_authenticated and user.is_manager %}
+  <a class="btn-primary" href="{% url 'product_create' %}">➕ Добавить товар</a>
+  {% endif %}
+</div>
+
+<div class="toolbar">
+  <form method="get" class="toolbar-form" id="catalogForm">
+    <input type="hidden" name="category" value="{{ selected_cat }}">
+    <input type="hidden" name="sort" value="{{ sort }}" id="sortHidden">
+    <div class="search-box">
+      <span class="search-icon">🔍</span>
+      <input type="text" name="q" id="searchInput" value="{{ query }}" placeholder="Поиск по названию или описанию…" autocomplete="off">
+    </div>
+    <select name="sort" class="form-select toolbar-select" onchange="document.getElementById('sortHidden').value=this.value; this.form.submit()">
+      <option value="" {% if not sort %}selected{% endif %}>Сортировка: по умолчанию</option>
+      <option value="name" {% if sort == 'name' %}selected{% endif %}>По названию А–Я</option>
+      <option value="price_asc" {% if sort == 'price_asc' %}selected{% endif %}>Цена: по возрастанию</option>
+      <option value="price_desc" {% if sort == 'price_desc' %}selected{% endif %}>Цена: по убыванию</option>
+    </select>
+    <button type="submit" class="btn-secondary">Найти</button>
+    {% if query or selected_cat or sort %}
+    <a href="{% url 'catalog' %}" class="btn-ghost">Сбросить</a>
+    {% endif %}
+  </form>
+</div>
+
+<div class="filter-bar">
+  <a class="pill {% if not selected_cat %}active{% endif %}" href="{% url 'catalog' %}{% if query %}?q={{ query }}{% endif %}{% if sort %}&sort={{ sort }}{% endif %}">Все</a>
+  {% for cat in categories %}
+  <a class="pill {% if selected_cat == cat.id|stringformat:'s' %}active{% endif %}"
+     href="?category={{ cat.id }}{% if query %}&q={{ query }}{% endif %}{% if sort %}&sort={{ sort }}{% endif %}">
+    {{ cat }}
+  </a>
+  {% endfor %}
+</div>
+
+<div class="results-info">
+  <span>{% if query %}Результаты: «{{ query }}»{% elif selected_cat %}Товары по категории{% else %}Все товары{% endif %}</span>
+  <span class="text-muted">Найдено: {{ products|length }}</span>
+</div>
+
+{% if products %}
+<div class="products-grid" id="productsGrid">
+  {% for product in products %}
+  <div class="product-card {% if not product.is_active %}card-inactive{% endif %} {% if product.price < 100 %}card-highlight{% endif %}">
+    <div class="card-img-wrap">
+      {% if product.image %}
+      <img src="{{ product.image.url }}" alt="{{ product.name }}" class="card-img">
+      {% else %}
+      <div class="card-img-placeholder">🍔</div>
+      {% endif %}
+      {% if product.category %}<span class="card-cat">{{ product.category }}</span>{% endif %}
+      {% if not product.is_active %}<span class="card-inactive-badge">Неактивен</span>{% endif %}
+      {% if user.is_authenticated and user.is_manager %}
+      <div class="card-actions">
+        <a class="card-action-btn" href="{% url 'product_edit' product.pk %}" title="Редактировать">✏️</a>
+        {% if user.is_admin or user.is_manager %}
+        <a class="card-action-btn card-action-del" href="{% url 'product_delete' product.pk %}" title="Удалить">🗑️</a>
+        {% endif %}
+      </div>
+      {% endif %}
+    </div>
+    <div class="card-body">
+      <div class="card-name">{{ product.name }}</div>
+      <div class="card-desc">{{ product.description|default:"Качественный продукт от «БутерОК»"|truncatechars:80 }}</div>
+      <div class="card-footer">
+        <div class="card-price">{{ product.price|floatformat:2 }} <small>₽</small></div>
+        <div class="card-btns">
+          <a class="btn-icon-view" href="{% url 'product_detail' product.pk %}" title="Подробнее">👁️</a>
+          {% if user.is_authenticated %}
+          <a class="btn-add-order" href="{% url 'add_to_order' product.pk %}">🛒 В заказ</a>
+          {% else %}
+          <a class="btn-add-order btn-muted" href="{% url 'login' %}">🔐 Войти</a>
+          {% endif %}
+        </div>
+      </div>
+    </div>
+  </div>
+  {% endfor %}
+</div>
+{% else %}
+<div class="empty-state">
+  <div class="empty-icon">🔍</div>
+  <h3>Ничего не найдено</h3>
+  <p>Попробуйте изменить параметры поиска или выбрать другую категорию</p>
+  <a href="{% url 'catalog' %}" class="btn-primary">Показать всё</a>
+</div>
+{% endif %}
+{% endblock %}

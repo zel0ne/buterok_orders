@@ -1,0 +1,29 @@
+{% extends "catalog/base.html" %}
+{% block title %}Удаление заказа — БутерОК{% endblock %}
+{% block page_title %}Удаление заказа{% endblock %}
+{% block content %}
+<div class="confirm-page">
+  <div class="confirm-card danger">
+    <div class="confirm-icon">⚠️</div>
+    <h2 class="confirm-title">Удаление заказа</h2>
+    <p class="confirm-msg">Вы действительно хотите удалить <strong>Заказ #{{ order.pk }}</strong>?</p>
+    {% if is_admin %}
+    <p class="confirm-note">Как администратор, вы можете выполнить мягкое или полное удаление.</p>
+    {% else %}
+    <p class="confirm-note">Заказ будет помечен как удалённый (мягкое удаление).</p>
+    {% endif %}
+    <div class="confirm-actions">
+      <a href="{% url 'orders' %}" class="btn-secondary">← Отмена</a>
+      {% if is_admin %}
+      <form method="post" style="display:inline;">{% csrf_token %}<input type="hidden" name="action" value="soft">
+        <button type="submit" class="btn-warning">🗑️ Мягкое удаление</button></form>
+      <form method="post" style="display:inline;">{% csrf_token %}<input type="hidden" name="action" value="hard">
+        <button type="submit" class="btn-danger" onclick="return confirm('Полное удаление необратимо!')">💀 Полное удаление</button></form>
+      {% else %}
+      <form method="post" style="display:inline;">{% csrf_token %}<input type="hidden" name="action" value="soft">
+        <button type="submit" class="btn-danger">🗑️ Удалить</button></form>
+      {% endif %}
+    </div>
+  </div>
+</div>
+{% endblock %}

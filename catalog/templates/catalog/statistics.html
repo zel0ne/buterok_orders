@@ -1,0 +1,71 @@
+{% extends "catalog/base.html" %}
+{% block title %}Статистика — БутерОК{% endblock %}
+{% block page_title %}Статистика{% endblock %}
+{% block content %}
+<div class="page-header">
+  <div>
+    <h1 class="page-h1">Статистика и аналитика</h1>
+    <p class="page-sub">Аналитические данные системы «БутерОК»</p>
+  </div>
+  <form method="get" class="period-form">
+    <label class="form-label" style="margin:0;">Период:</label>
+    <select name="period" class="form-select" onchange="this.form.submit()">
+      <option value="7"  {% if period == '7'  %}selected{% endif %}>7 дней</option>
+      <option value="30" {% if period == '30' %}selected{% endif %}>30 дней</option>
+      <option value="90" {% if period == '90' %}selected{% endif %}>90 дней</option>
+      <option value="365" {% if period == '365' %}selected{% endif %}>1 год</option>
+    </select>
+  </form>
+</div>
+
+<div class="kpi-grid" style="margin-bottom:28px;">
+  <div class="kpi-card kpi-green">
+    <div class="kpi-icon">💰</div>
+    <div class="kpi-body">
+      <div class="kpi-value">{{ total_revenue|floatformat:2 }} ₽</div>
+      <div class="kpi-label">Общая выручка (выполненные)</div>
+    </div>
+  </div>
+  <div class="kpi-card kpi-blue">
+    <div class="kpi-icon">📋</div>
+    <div class="kpi-body">
+      <div class="kpi-value">{{ orders_period }}</div>
+      <div class="kpi-label">Заказов за {{ period_days }} дней</div>
+    </div>
+  </div>
+  <div class="kpi-card kpi-purple">
+    <div class="kpi-icon">👥</div>
+    <div class="kpi-body">
+      <div class="kpi-value">{{ new_clients }}</div>
+      <div class="kpi-label">Новых клиентов за {{ period_days }} дней</div>
+    </div>
+  </div>
+</div>
+
+<div class="charts-grid">
+  {% if chart2 %}
+  <div class="chart-card chart-wide">
+    <h3 class="chart-title">📅 Динамика заказов</h3>
+    <img src="data:image/png;base64,{{ chart2 }}" alt="Динамика заказов" class="chart-img">
+  </div>
+  {% endif %}
+  {% if chart1 %}
+  <div class="chart-card">
+    <h3 class="chart-title">📊 Заказы по статусам</h3>
+    <img src="data:image/png;base64,{{ chart1 }}" alt="Статусы заказов" class="chart-img">
+  </div>
+  {% endif %}
+  {% if chart3 %}
+  <div class="chart-card">
+    <h3 class="chart-title">💰 Выручка по категориям</h3>
+    <img src="data:image/png;base64,{{ chart3 }}" alt="Выручка по категориям" class="chart-img">
+  </div>
+  {% endif %}
+  {% if chart4 %}
+  <div class="chart-card chart-wide">
+    <h3 class="chart-title">🏆 Топ-8 товаров</h3>
+    <img src="data:image/png;base64,{{ chart4 }}" alt="Топ товаров" class="chart-img">
+  </div>
+  {% endif %}
+</div>
+{% endblock %}
