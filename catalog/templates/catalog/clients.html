@@ -75,3 +75,46 @@
 </div>
 {% endif %}
 {% endblock %}
+{% block extra_js %}
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+    const searchInput = document.getElementById('clientSearch');
+    const typeSelect = document.querySelector('select[name="type"]');
+    const tableRows = document.querySelectorAll('#clientTable tbody tr');
+    const form = document.querySelector('.toolbar-form');
+    function filterTable() {
+        const query = searchInput.value.toLowerCase().trim();
+        const typeValue = typeSelect.value; // Например, 'individual', 'legal' или пусто
+        tableRows.forEach(row => {
+            const name = row.querySelector('.td-name').textContent.toLowerCase();
+            const phone = row.cells[2].textContent.toLowerCase();
+            const email = row.cells[3].textContent.toLowerCase();
+            const matchesSearch = name.includes(query) || phone.includes(query) || email.includes(query);
+            let matchesType = true;
+            if (typeValue !== "") {
+                const badge = row.querySelector('.badge-type');
+                // Проверяем, есть ли у бейджа класс, соответствующий выбранному значению
+                if (badge && !badge.classList.contains('badge-' + typeValue)) {
+                    matchesType = false;
+                }
+            }
+
+            row.style.display = (matchesSearch && matchesType) ? '' : 'none';
+        });
+    }
+    if (searchInput) {
+        searchInput.addEventListener('input', filterTable);
+    }
+    if (typeSelect) {
+        typeSelect.addEventListener('change', filterTable);
+    }
+    if (form) {
+        form.addEventListener('submit', function(e) {
+            if (document.activeElement === searchInput || document.activeElement === typeSelect) {
+                e.preventDefault();
+            }
+        });
+    }
+});
+</script>
+{% endblock %}

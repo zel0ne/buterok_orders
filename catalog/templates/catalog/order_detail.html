@@ -73,7 +73,6 @@
 
   {% if user.is_admin %}
   <div class="detail-card" style="margin-top:20px;border-color:#fee2e2;">
-    <h3 class="detail-card-title" style="color:#dc2626;">Опасная зона</h3>
     <a href="{% url 'order_delete' order.pk %}" class="btn-danger">🗑️ Удалить заказ</a>
   </div>
   {% endif %}
